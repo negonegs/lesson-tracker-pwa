@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1e3a8a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Lesson Tracker</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ==================== VIEW 1: STUDENTS LIST ==================== -->
+    <section id="students-view" class="view active" aria-label="Students List">
+      <header class="app-header">
+        <div class="header-top">
+          <div>
+            <h1 class="app-title">Lesson Tracker</h1>
+            <p class="app-subtitle" id="global-stats">0 Students • 0 Remaining</p>
+          </div>
+          <span id="offline-badge" class="offline-badge" title="Offline Ready">Offline Ready</span>
+        </div>
+      </header>
+
+      <main class="view-content">
+        <!-- Add Student Input Bar -->
+        <form id="add-student-form" class="card form-inline" autocomplete="off">
+          <label for="student-name-input" class="sr-only">Student name</label>
+          <input
+            type="text"
+            id="student-name-input"
+            class="input"
+            placeholder="Add new student name..."
+            maxlength="60"
+            required
+          />
+          <button type="submit" class="btn btn-primary">Add</button>
+        </form>
+
+        <!-- Student Cards Container -->
+        <div id="students-list" class="card-list" role="list"></div>
+
+        <!-- Backup & Restore Section -->
+        <section class="card backup-card" aria-label="Backup and Restore">
+          <div class="backup-header">
+            <h2 class="section-title">Data Backup</h2>
+            <span id="last-backup-indicator" class="backup-status warning">Last Backup: Never</span>
+          </div>
+          <p class="backup-hint">
+            All data stays on this device. Export a backup regularly so you never lose progress.
+          </p>
+          <div class="backup-actions">
+            <button type="button" id="export-btn" class="btn btn-secondary">
+              Export Backup
+            </button>
+            <label for="import-file-input" class="btn btn-outline file-btn">
+              Import Backup
+            </label>
+            <input
+              type="file"
+              id="import-file-input"
+              accept=".json,application/json"
+              class="sr-only"
+            />
+          </div>
+        </section>
+      </main>
+    </section>
+
+    <!-- ==================== VIEW 2: STUDENT LESSON CHECKLIST ==================== -->
+    <section id="lessons-view" class="view" aria-label="Student Lessons" hidden>
+      <header class="app-header">
+        <div class="detail-nav">
+          <button type="button" id="back-btn" class="btn-icon" aria-label="Back to students">
+            &#8592; Back
+          </button>
+          <button type="button" id="delete-student-btn" class="btn btn-danger-ghost">
+            Delete Student
+          </button>
+        </div>
+        <div class="detail-title-row">
+          <h1 id="detail-student-name" class="app-title">Student Name</h1>
+          <p id="detail-student-progress" class="app-subtitle">0 of 0 completed</p>
+        </div>
+      </header>
+
+      <main class="view-content">
+        <!-- Quick Add Lesson Form -->
+        <form id="add-lesson-form" class="card form-stack" autocomplete="off">
+          <label for="lesson-title-input" class="sr-only">Lesson title</label>
+          <input
+            type="text"
+            id="lesson-title-input"
+            class="input"
+            placeholder="New lesson title (e.g., Fractions Intro)..."
+            maxlength="100"
+            required
+          />
+          <div class="form-row">
+            <label for="lesson-note-input" class="sr-only">Optional short note</label>
+            <input
+              type="text"
+              id="lesson-note-input"
+              class="input input-sm"
+              placeholder="Optional short note (page, homework, focus)..."
+              maxlength="160"
+            />
+            <button type="submit" class="btn btn-primary">Add Lesson</button>
+          </div>
+        </form>
+
+        <!-- Filter Tabs -->
+        <div class="filter-tabs" role="tablist" aria-label="Filter lessons">
+          <button
+            type="button"
+            class="tab-btn active"
+            data-filter="all"
+            role="tab"
+            aria-selected="true"
+          >
+            All (<span id="count-all">0</span>)
+          </button>
+          <button
+            type="button"
+            class="tab-btn"
+            data-filter="todo"
+            role="tab"
+            aria-selected="false"
+          >
+            To Do (<span id="count-todo">0</span>)
+          </button>
+          <button
+            type="button"
+            class="tab-btn"
+            data-filter="completed"
+            role="tab"
+            aria-selected="false"
+          >
+            Completed (<span id="count-completed">0</span>)
+          </button>
+        </div>
+
+        <!-- Lessons Checklist -->
+        <div id="lessons-list" class="card-list" role="list"></div>
+      </main>
+    </section>
+  </div>
+
+  <!-- Toast Feedback Banner -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

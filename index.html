@@ -15,7 +15,7 @@
 <body>
   <div class="app-shell">
     <!-- ==================== VIEW 1: STUDENTS LIST ==================== -->
-    <section id="students-view" class="view active" aria-label="Students List">
+    <section id="students-view" class="view" aria-label="Students List">
       <header class="app-header">
         <div class="header-top">
           <div>
@@ -27,18 +27,40 @@
       </header>
 
       <main class="view-content">
-        <!-- Add Student Input Bar -->
-        <form id="add-student-form" class="card form-inline" autocomplete="off">
+        <!-- Add Student Form (Name + Age in Years & Months) -->
+        <form id="add-student-form" class="card form-stack" autocomplete="off">
           <label for="student-name-input" class="sr-only">Student name</label>
           <input
             type="text"
             id="student-name-input"
             class="input"
-            placeholder="Add new student name..."
-            maxlength="60"
+            placeholder="Student full name..."
+            maxlength="80"
             required
           />
-          <button type="submit" class="btn btn-primary">Add</button>
+          <div class="form-row">
+            <label for="student-years-input" class="sr-only">Age in years</label>
+            <input
+              type="number"
+              id="student-years-input"
+              class="input input-sm"
+              placeholder="Years (e.g. 9)"
+              min="0"
+              max="120"
+              required
+            />
+            <label for="student-months-input" class="sr-only">Age in months</label>
+            <input
+              type="number"
+              id="student-months-input"
+              class="input input-sm"
+              placeholder="Months (0–11)"
+              min="0"
+              max="11"
+              value="0"
+            />
+            <button type="submit" class="btn btn-primary">Add</button>
+          </div>
         </form>
 
         <!-- Student Cards Container -->
@@ -51,7 +73,7 @@
             <span id="last-backup-indicator" class="backup-status warning">Last Backup: Never</span>
           </div>
           <p class="backup-hint">
-            All data stays on this device. Export a backup regularly so you never lose progress.
+            All data stays on this device. Export a JSON backup regularly so you never lose progress.
           </p>
           <div class="backup-actions">
             <button type="button" id="export-btn" class="btn btn-secondary">
@@ -78,76 +100,160 @@
           <button type="button" id="back-btn" class="btn-icon" aria-label="Back to students">
             &#8592; Back
           </button>
-          <button type="button" id="delete-student-btn" class="btn btn-danger-ghost">
-            Delete Student
-          </button>
+          <div class="header-actions">
+            <button type="button" id="open-template-btn" class="btn btn-light-sm">
+              Template Export
+            </button>
+            <button type="button" id="delete-student-btn" class="btn btn-danger-ghost">
+              Delete
+            </button>
+          </div>
         </div>
         <div class="detail-title-row">
           <h1 id="detail-student-name" class="app-title">Student Name</h1>
-          <p id="detail-student-progress" class="app-subtitle">0 of 0 completed</p>
+          <p id="detail-student-meta" class="app-subtitle">Age: 0y 0m • 0 of 0 completed</p>
         </div>
       </header>
 
       <main class="view-content">
+        <!-- Term Filter Bar (Term 1, Term 2, Term 3, Whole Year) -->
+        <div class="term-tabs" role="tablist" aria-label="Filter by term">
+          <button type="button" class="term-btn active" data-term="term1" role="tab" aria-selected="true">
+            Term 1
+          </button>
+          <button type="button" class="term-btn" data-term="term2" role="tab" aria-selected="false">
+            Term 2
+          </button>
+          <button type="button" class="term-btn" data-term="term3" role="tab" aria-selected="false">
+            Term 3
+          </button>
+          <button type="button" class="term-btn" data-term="year" role="tab" aria-selected="false">
+            Whole Year
+          </button>
+        </div>
+
+        <!-- Subject Filter Row -->
+        <div class="card subject-filter-card">
+          <div class="subject-filter-header">
+            <label for="subject-filter-select" class="field-label">Subject Filter</label>
+            <span id="active-scope-label" class="scope-pill">Term 1</span>
+          </div>
+          <select id="subject-filter-select" class="input input-sm">
+            <option value="all">All Subjects</option>
+          </select>
+        </div>
+
         <!-- Quick Add Lesson Form -->
         <form id="add-lesson-form" class="card form-stack" autocomplete="off">
+          <div class="form-row">
+            <label for="lesson-subject-input" class="sr-only">Subject</label>
+            <input
+              type="text"
+              id="lesson-subject-input"
+              class="input input-sm"
+              list="subject-suggestions"
+              placeholder="Subject (e.g. Math, Reading)..."
+              maxlength="50"
+              required
+            />
+            <datalist id="subject-suggestions"></datalist>
+
+            <label for="lesson-term-select" class="sr-only">Term</label>
+            <select id="lesson-term-select" class="input input-sm term-select">
+              <option value="term1">Term 1</option>
+              <option value="term2">Term 2</option>
+              <option value="term3">Term 3</option>
+            </select>
+          </div>
+
           <label for="lesson-title-input" class="sr-only">Lesson title</label>
           <input
             type="text"
             id="lesson-title-input"
             class="input"
-            placeholder="New lesson title (e.g., Fractions Intro)..."
-            maxlength="100"
+            placeholder="New lesson title..."
+            maxlength="120"
             required
           />
+
           <div class="form-row">
             <label for="lesson-note-input" class="sr-only">Optional short note</label>
             <input
               type="text"
               id="lesson-note-input"
               class="input input-sm"
-              placeholder="Optional short note (page, homework, focus)..."
-              maxlength="160"
+              placeholder="Optional short note..."
+              maxlength="180"
             />
             <button type="submit" class="btn btn-primary">Add Lesson</button>
           </div>
         </form>
 
-        <!-- Filter Tabs -->
-        <div class="filter-tabs" role="tablist" aria-label="Filter lessons">
-          <button
-            type="button"
-            class="tab-btn active"
-            data-filter="all"
-            role="tab"
-            aria-selected="true"
-          >
+        <!-- Completion Status Filter Tabs -->
+        <div class="filter-tabs" role="tablist" aria-label="Filter lessons by completion">
+          <button type="button" class="tab-btn active" data-filter="all" role="tab" aria-selected="true">
             All (<span id="count-all">0</span>)
           </button>
-          <button
-            type="button"
-            class="tab-btn"
-            data-filter="todo"
-            role="tab"
-            aria-selected="false"
-          >
+          <button type="button" class="tab-btn" data-filter="todo" role="tab" aria-selected="false">
             To Do (<span id="count-todo">0</span>)
           </button>
-          <button
-            type="button"
-            class="tab-btn"
-            data-filter="completed"
-            role="tab"
-            aria-selected="false"
-          >
+          <button type="button" class="tab-btn" data-filter="completed" role="tab" aria-selected="false">
             Completed (<span id="count-completed">0</span>)
           </button>
         </div>
 
-        <!-- Lessons Checklist -->
+        <!-- Lessons Checklist (Grouped by Subject) -->
         <div id="lessons-list" class="card-list" role="list"></div>
+
+        <!-- Term Comments Box -->
+        <section class="card comments-card" aria-label="Term Comments">
+          <div class="comments-header">
+            <h2 id="comments-heading" class="section-title">Term 1 Comments</h2>
+            <span class="hint-inline">Saved automatically</span>
+          </div>
+          <textarea
+            id="term-comment-input"
+            class="textarea"
+            rows="3"
+            placeholder="Write comments for this term..."
+          ></textarea>
+        </section>
       </main>
     </section>
+  </div>
+
+  <!-- Preloaded Template Export Modal -->
+  <div id="template-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+    <div class="modal-backdrop" id="modal-backdrop"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modal-title" class="section-title">Export onto Preloaded Template</h2>
+        <button type="button" id="close-modal-btn" class="btn-close" aria-label="Close">&times;</button>
+      </div>
+      <p class="backup-hint">
+        Populates your preloaded template with student name, age (years &amp; months), lessons divided by subject, and term comments.
+      </p>
+
+      <label for="template-scope-select" class="field-label">Report Period</label>
+      <select id="template-scope-select" class="input input-sm">
+        <option value="current">Current View Scope</option>
+        <option value="term1">Term 1</option>
+        <option value="term2">Term 2</option>
+        <option value="term3">Term 3</option>
+        <option value="year">Whole Year (All Terms)</option>
+      </select>
+
+      <label for="template-raw-editor" class="field-label">Preloaded Template (Editable)</label>
+      <textarea id="template-raw-editor" class="textarea code-area" rows="6"></textarea>
+
+      <label for="template-preview-output" class="field-label">Filled Preview</label>
+      <pre id="template-preview-output" class="template-preview"></pre>
+
+      <div class="modal-actions">
+        <button type="button" id="copy-filled-btn" class="btn btn-outline">Copy Text</button>
+        <button type="button" id="download-template-btn" class="btn btn-primary">Download .TXT</button>
+      </div>
+    </div>
   </div>
 
   <!-- Toast Feedback Banner -->
